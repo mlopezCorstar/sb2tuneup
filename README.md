@@ -1,6 +1,6 @@
-# SB2 Consultants website redesign
+# SB2 Advisors website redesign
 
-A redesign of the SB2 Consultants website (formerly sb2consultants.com, moving to sb2advisors.com), built as a plain static site: HTML, one stylesheet and one small script. There is no build step, framework or jQuery.
+A redesign of the SB2 Advisors website (formerly at sb2consultants.com, moving to sb2advisors.com), built as a plain static site: HTML, one stylesheet and one small script. There is no build step, framework or jQuery.
 
 - Preview (once GitHub Pages is on): https://mlopezcorstar.github.io/sb2tuneup/
 - Content source: the static copy in [sb2advisors-site](https://github.com/mlopezCorstar/sb2advisors-site)
@@ -18,7 +18,7 @@ A redesign of the SB2 Consultants website (formerly sb2consultants.com, moving t
 | `assets/css/site.css` | All styles (mobile-first) |
 | `assets/js/site.js` | Phone menu toggle (about 1 KB, no dependencies) |
 | `assets/fonts/` | Self-hosted Inter and Source Serif 4 (SIL Open Font License) |
-| `wp-content/uploads/` | Original logo, photos and images, at their original paths |
+| `wp-content/uploads/` | Original photos and images, at their original paths, plus the renamed SB2 Advisors logo (`sb2logonew.png`) |
 | `tools/` | The scripts used to generate and check this site (not needed to run it) |
 
 All 39 pages keep their original addresses (`slug/index.html`), so existing links keep working. Every link is relative, so the site works both in the `/sb2tuneup/` subfolder on GitHub Pages and at the root of a custom domain.
@@ -58,6 +58,8 @@ Opening the HTML files directly from disk also works, but folder links open as d
 
 Each page is a self-contained HTML file. Edit the text inside `<main>`; the header, footer and sidebar are repeated on every page, so change them everywhere (a find-and-replace across the folder) if you edit one.
 
+To rebuild every page from the WordPress copy instead, run `perl tools/gen.pl <wordpress copy> <output folder> <folder with assets/ and wp-content/uploads/sb2logonew.png>`, then `perl tools/check.pl <wordpress copy> <output folder>` to check links and wording (the check accepts the old firm name in the WordPress copy as SB2 Advisors).
+
 ## Newsletter
 
 The sign-up forms post to the existing Mailchimp list:
@@ -77,4 +79,5 @@ The sign-up forms post to the existing Mailchimp list:
   - Lists that WordPress had split into one list per item are joined back together.
   - The WordPress default "Sample Page" kept its text, but its link to a local WordPress dashboard (which never worked) is now plain text, and the page is marked `noindex`.
   - The empty "Our InSights" page now has a button to the Insights archive.
+- The firm name is now SB2 Advisors everywhere it appears: page titles, descriptions, header, footer, logo (same file name and size, with the word "Advisors" in the original logo font) and article text. Generic uses of the word ("our consultants", "outside consultants", "Certified Management Consultant (CMC)") are unchanged, and so are the @sb2consultants.com email addresses and the Mailchimp form address, which still run on the old domain.
 - Section labels on the home page ("How we help law firms", "Selected engagements" and similar) and button labels are new interface text.

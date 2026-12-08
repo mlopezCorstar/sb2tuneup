@@ -4,6 +4,9 @@
 use strict; use warnings; use File::Find;
 my ($SRC, $SITE) = @ARGV;
 sub slurp { my $f = shift; open my $h, '<:raw', $f or die "$f: $!"; local $/; my $s = <$h>; close $h; $s }
+# The firm was renamed from SB2 Consultants to SB2 Advisors; the source copy may still use the old name.
+my $OLD_NAME = qr{(SB(?:\s|&nbsp;|<[^>]*>)*2(?:\s|&nbsp;|<[^>]*>)*)[Cc]onsultants};
+sub firm_name { my $s = shift; $s =~ s{$OLD_NAME}{${1}Advisors}g; $s }
 
 my @files;
 find(sub { push @files, $File::Find::name if /\.html$/ && $File::Find::name !~ m{/\.git/} }, $SITE);
@@ -35,6 +38,8 @@ for my $f (@files) {
     if (!-f $target) { print "BROKEN $f -> $u\n"; $bad++; next }
     if (defined $frag && $frag ne '' && $target =~ /\.html$/ && !$ids{$target}{$frag}) { print "BAD ANCHOR $f -> $u\n"; $bad++ }
   }
+  # old firm name left in the page
+  while ($h =~ /($OLD_NAME)/g) { print "OLD NAME $f: $1\n"; $bad++ }
   # absolute links to own site or root-relative paths
   for my $u ($h =~ /\s(?:href|src)="(\/[^"]*)"/g) { print "ROOT-RELATIVE $f -> $u\n"; $bad++ }
 }
@@ -60,7 +65,7 @@ for my $f (@files) {
   next if $f =~ /404\.html$/;
   my $rel = $f; $rel =~ s{^\Q$SITE\E/}{};
   next unless -f "$SRC/$rel";
-  my $o = slurp("$SRC/$rel"); my $nh = slurp($f);
+  my $o = firm_name(slurp("$SRC/$rel")); my $nh = slurp($f);
   my ($oc, $nc);
   if ($o =~ m{<div class="post_content">(.*?)<div class="sidebar">}s && $o !~ /archive_intro/) {
     $oc = $1; $oc =~ s{<p class="comments_closed">.*}{}s; $oc =~ s{<div class="prev_next">.*}{}s;

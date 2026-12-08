@@ -1,4 +1,4 @@
-/* SB2 Consultants: phone menu toggle (no dependencies). */
+/* SB2 Advisors: phone menu toggle (no dependencies). */
 (function () {
   var toggle = document.querySelector('.nav-toggle');
   var nav = document.getElementById('site-nav');

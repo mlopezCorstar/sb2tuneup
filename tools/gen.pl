@@ -1,5 +1,5 @@
 #!/usr/bin/perl
-# Rebuilds the SB2 Consultants site from the static WordPress copy.
+# Rebuilds the SB2 Advisors site from the static WordPress copy.
 # Usage: perl gen.pl <source dir> <output dir> <build dir>
 use strict;
 use warnings;
@@ -11,7 +11,11 @@ my ($SRC, $OUT, $BUILD) = @ARGV;
 die "usage: gen.pl SRC OUT BUILD\n" unless $BUILD;
 
 sub slurp { my $f = shift; open my $h, '<:raw', $f or die "$f: $!"; local $/; my $s = <$h>; close $h; $s }
-sub spew { my ($f, $s) = @_; my ($d) = $f =~ m{^(.*)/}; make_path($d) if $d; open my $h, '>:raw', $f or die "$f: $!"; print $h $s; close $h }
+# The firm is now SB2 Advisors. Renames "SB2 Consultants" in any markup form (SB<sub>2</sub> Consultants,
+# <strong>SB</strong><sub>2</sub> <strong>Consultants</strong>, ...) in the copied page text.
+# Generic uses ("our consultants", "Certified Management Consultant") and @sb2consultants.com addresses stay.
+sub firm_name { my $s = shift; $s =~ s{(SB(?:\s|&nbsp;|<[^>]*>)*2(?:\s|&nbsp;|<[^>]*>)*)[Cc]onsultants}{${1}Advisors}g; $s }
+sub spew { my ($f, $s) = @_; $s = firm_name($s) if $f =~ /\.html$/; my ($d) = $f =~ m{^(.*)/}; make_path($d) if $d; open my $h, '>:raw', $f or die "$f: $!"; print $h $s; close $h }
 sub trim { my $s = shift; $s =~ s/^\s+|\s+$//g; $s }
 sub strip_tags { my $s = shift; $s =~ s/<[^>]+>//g; $s =~ s/\s+/ /g; trim($s) }
 sub attr_esc { my $s = shift; $s =~ s/"/&quot;/g; $s }
@@ -138,7 +142,7 @@ sub header {
 <a class="skip-link" href="#main">Skip to main content</a>
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="$home"><img src="${p}wp-content/uploads/sb2logonew.png" alt="SB2 Consultants home" width="200" height="61"></a>
+    <a class="brand" href="$home"><img src="${p}wp-content/uploads/sb2logonew.png" alt="SB2 Advisors home" width="200" height="61"></a>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><span class="nav-toggle-icon" aria-hidden="true"></span>Menu</button>
     <nav id="site-nav" class="site-nav" aria-label="Main">
       <ul>
@@ -189,7 +193,7 @@ sub footer {
 <footer class="site-footer">
   <div class="wrap footer-top">
     <div class="footer-brand">
-      <p class="wordmark"><span class="sb">$BRAND</span> Consultants</p>
+      <p class="wordmark"><span class="sb">$BRAND</span> Advisors</p>
       <p class="tagline">Experience Matters</p>
       <div class="rule" aria-hidden="true"></div>
     </div>
@@ -213,10 +217,10 @@ sub footer {
     </div>
     <div>
       <h2>Contact</h2>
-      <address>$BRAND Consultants<br>641 Lexington Avenue<br>Suite 1300<br>New York, NY 10022<br>$PHONE<br>$EMAIL</address>
+      <address>$BRAND Advisors<br>641 Lexington Avenue<br>Suite 1300<br>New York, NY 10022<br>$PHONE<br>$EMAIL</address>
     </div>
   </div>
-  <div class="footer-bottom"><div class="wrap"><p>&copy; $BRAND Consultants. All rights reserved.</p></div></div>
+  <div class="footer-bottom"><div class="wrap"><p>&copy; $BRAND Advisors. All rights reserved.</p></div></div>
 </footer>
 </body>
 </html>
@@ -351,7 +355,7 @@ sub meta_desc {
     if (length($t) > 158) { $t = substr($t, 0, 155); $t =~ s/\s+\S*$//; $t .= '&#8230;' }
     return attr_esc($t);
   }
-  return 'SB2 Consultants works with law firms to improve their operational, management and profitability performance.';
+  return 'SB2 Advisors works with law firms to improve their operational, management and profitability performance.';
 }
 
 sub title_of { my $dir = shift; my $d = $P{$dir}; return $d ? ($d->{h1} // $d->{title}) : undef }
@@ -401,8 +405,8 @@ HTML
       $pager = qq{  <nav class="pagination" aria-label="Insights pages"><ul>} . join('', @li) . "</ul></nav>\n";
     }
     my $sub = $pg ? "Page $pg of 3" : undef;
-    $out = head(p => $p, title => ($pg ? "Insights, page $pg" : $h1) . ' | SB2 Consultants',
-                desc => 'Insights: articles on law firm management, strategy and profitability from SB2 Consultants.')
+    $out = head(p => $p, title => ($pg ? "Insights, page $pg" : $h1) . ' | SB2 Advisors',
+                desc => 'Insights: articles on law firm management, strategy and profitability from SB2 Advisors.')
          . header($p, $dir)
          . page_hero($p, $crumbs, $h1, $sub)
          . qq{<div class="page-body">\n<div class="wrap layout">\n<div>\n  <ul class="archive-list" role="list">\n$cards  </ul>\n$pager</div>\n}
@@ -435,7 +439,7 @@ HTML
       $postnav = qq{  <nav class="post-nav" aria-label="More insights"><ul>} . join('', @li) . "</ul></nav>\n";
     }
     my $tag = $is_article{$dir} ? 'article' : 'div';
-    $out = head(p => $p, title => "$d->{title} | SB2 Consultants", desc => meta_desc($c), noindex => ($dir eq 'sample-page/'))
+    $out = head(p => $p, title => "$d->{title} | SB2 Advisors", desc => meta_desc($c), noindex => ($dir eq 'sample-page/'))
          . header($p, $dir)
          . page_hero($p, $crumbs, $h1)
          . qq{<div class="page-body">\n<div class="wrap layout">\n<div class="main-col">\n<$tag class="prose">\n$c\n</$tag>\n$postnav</div>\n}
@@ -495,8 +499,8 @@ HTML
   }
   die "home parse failed" unless $results && $services && $insights;
   my $form = signup_form();
-  return head(p => $p, title => 'SB2 Consultants | Experience Matters',
-              desc => 'SB2 Consultants works with law firms to improve their operational, management and profitability performance.')
+  return head(p => $p, title => 'SB2 Advisors | Experience Matters',
+              desc => 'SB2 Advisors works with law firms to improve their operational, management and profitability performance.')
     . header($p, '')
     . <<"HTML"
 <main id="main">
@@ -504,7 +508,7 @@ HTML
   <div class="wrap">
     <div class="hero-inner">
       <p class="eyebrow">Experience Matters</p>
-      <h1>$BRAND Consultants works with law firms to improve their operational, management and profitability performance.</h1>
+      <h1>$BRAND Advisors works with law firms to improve their operational, management and profitability performance.</h1>
       <p class="lead">Our approach is collaborative and begins with the premise that &#8220;one size does NOT fit all&#8221;, that each client is unique and each solution custom.</p>
       <div class="hero-actions">
         <a class="btn btn-light" href="about-us/">Our Services</a>
@@ -541,7 +545,7 @@ $results    </ul>
 
 <section class="cta-band" aria-label="About our services">
   <div class="wrap">
-    <p>Find out how $BRAND Consultants can improve your firm&#39;s operations.</p>
+    <p>Find out how $BRAND Advisors can improve your firm&#39;s operations.</p>
     <a class="btn btn-light" href="about-us/">Read More</a>
   </div>
 </section>
@@ -580,7 +584,7 @@ spew("$OUT/404.html", <<'HTML');
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Page not found | SB2 Consultants</title>
+<title>Page not found | SB2 Advisors</title>
 <meta name="robots" content="noindex">
 <style>
 body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:#1d1b1e;background:#f8f6f3;display:grid;min-height:100vh;place-items:center;padding:1.5rem;box-sizing:border-box;border-top:4px solid #900028}
@@ -610,7 +614,8 @@ HTML
 find({ no_chdir => 1, wanted => sub {
   return unless -f $_;
   my $rel = $_; $rel =~ s{^\Q$SRC\E/}{};
-  spew("$OUT/$rel", slurp($_));
+  # A file at the same path under BUILD replaces the source copy (the SB2 Advisors logo).
+  spew("$OUT/$rel", slurp(-f "$BUILD/$rel" ? "$BUILD/$rel" : $_));
 }}, "$SRC/wp-content/uploads");
 copy("$SRC/wp-content/themes/thesis/lib/images/favicon.ico", "$OUT/favicon.ico") or die "favicon: $!";
 for my $f (qw(assets/css/site.css assets/js/site.js assets/fonts/inter.woff2 assets/fonts/inter-italic.woff2 assets/fonts/source-serif-4.woff2)) {
