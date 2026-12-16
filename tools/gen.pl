@@ -13,8 +13,8 @@ die "usage: gen.pl SRC OUT BUILD\n" unless $BUILD;
 sub slurp { my $f = shift; open my $h, '<:raw', $f or die "$f: $!"; local $/; my $s = <$h>; close $h; $s }
 # The firm is now SB2 Advisors. Renames "SB2 Consultants" in any markup form (SB<sub>2</sub> Consultants,
 # <strong>SB</strong><sub>2</sub> <strong>Consultants</strong>, ...) in the copied page text.
-# Generic uses ("our consultants", "Certified Management Consultant") and @sb2consultants.com addresses stay.
-sub firm_name { my $s = shift; $s =~ s{(SB(?:\s|&nbsp;|<[^>]*>)*2(?:\s|&nbsp;|<[^>]*>)*)[Cc]onsultants}{${1}Advisors}g; $s }
+# Email addresses move from @sb2consultants.com to @sb2advisors.com. Generic uses ("our consultants", "Certified Management Consultant") stay.
+sub firm_name { my $s = shift; $s =~ s{(SB(?:\s|&nbsp;|<[^>]*>)*2(?:\s|&nbsp;|<[^>]*>)*)[Cc]onsultants}{${1}Advisors}g; $s =~ s{\@sb2consultants\.com}{\@sb2advisors.com}gi; $s }
 sub spew { my ($f, $s) = @_; $s = firm_name($s) if $f =~ /\.html$/; my ($d) = $f =~ m{^(.*)/}; make_path($d) if $d; open my $h, '>:raw', $f or die "$f: $!"; print $h $s; close $h }
 sub trim { my $s = shift; $s =~ s/^\s+|\s+$//g; $s }
 sub strip_tags { my $s = shift; $s =~ s/<[^>]+>//g; $s =~ s/\s+/ /g; trim($s) }
@@ -72,7 +72,7 @@ for my $d (values %P) {
 # ---------- Shared bits ----------
 my $MC_ACTION = 'https://sb2consultants.us8.list-manage.com/subscribe/post?u=cfc43b1af1ef02b5ad98466dd&amp;id=d6e2ff204d';
 my $PHONE = '<a href="tel:+12122714295">212 271 4295</a>';
-my $EMAIL = '<a href="mailto:cdellaporte@sb2consultants.com">cdellaporte@sb2consultants.com</a>';
+my $EMAIL = '<a href="mailto:cdellaporte@sb2advisors.com">cdellaporte@sb2advisors.com</a>';
 my $BRAND = 'SB<sub>2</sub>';
 
 my %img_alt = (

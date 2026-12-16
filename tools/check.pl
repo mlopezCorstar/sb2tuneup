@@ -4,9 +4,9 @@
 use strict; use warnings; use File::Find;
 my ($SRC, $SITE) = @ARGV;
 sub slurp { my $f = shift; open my $h, '<:raw', $f or die "$f: $!"; local $/; my $s = <$h>; close $h; $s }
-# The firm was renamed from SB2 Consultants to SB2 Advisors; the source copy may still use the old name.
+# The firm was renamed from SB2 Consultants to SB2 Advisors and its email addresses moved to @sb2advisors.com; the source copy may still use the old ones.
 my $OLD_NAME = qr{(SB(?:\s|&nbsp;|<[^>]*>)*2(?:\s|&nbsp;|<[^>]*>)*)[Cc]onsultants};
-sub firm_name { my $s = shift; $s =~ s{$OLD_NAME}{${1}Advisors}g; $s }
+sub firm_name { my $s = shift; $s =~ s{$OLD_NAME}{${1}Advisors}g; $s =~ s{\@sb2consultants\.com}{\@sb2advisors.com}gi; $s }
 
 my @files;
 find(sub { push @files, $File::Find::name if /\.html$/ && $File::Find::name !~ m{/\.git/} }, $SITE);

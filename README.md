@@ -1,6 +1,6 @@
 # SB2 Advisors website redesign
 
-A redesign of the SB2 Advisors website (formerly at sb2consultants.com, moving to sb2advisors.com), built as a plain static site: HTML, one stylesheet and one small script. There is no build step, framework or jQuery.
+A redesign of the SB2 Advisors website (formerly sb2consultants.com, now sb2advisors.com), built as a plain static site: HTML, one stylesheet and one small script. There is no build step, framework or jQuery.
 
 - Preview (once GitHub Pages is on): https://mlopezcorstar.github.io/sb2tuneup/
 - Content source: the static copy in [sb2advisors-site](https://github.com/mlopezCorstar/sb2advisors-site)
@@ -79,5 +79,5 @@ The sign-up forms post to the existing Mailchimp list:
   - Lists that WordPress had split into one list per item are joined back together.
   - The WordPress default "Sample Page" kept its text, but its link to a local WordPress dashboard (which never worked) is now plain text, and the page is marked `noindex`.
   - The empty "Our InSights" page now has a button to the Insights archive.
-- The firm name is now SB2 Advisors everywhere it appears: page titles, descriptions, header, footer, logo (same file name and size, with the word "Advisors" in the original logo font) and article text. Generic uses of the word ("our consultants", "outside consultants", "Certified Management Consultant (CMC)") are unchanged, and so are the @sb2consultants.com email addresses and the Mailchimp form address, which still run on the old domain.
+- The firm name is now SB2 Advisors everywhere it appears: page titles, descriptions, header, footer, logo (same file name and size, with the word "Advisors" in the original logo font) and article text. Generic uses of the word ("our consultants", "outside consultants", "Certified Management Consultant (CMC)") are unchanged. Email addresses now use @sb2advisors.com (mail to the domain is handled by IONOS). The Mailchimp form address (`sb2consultants.us8.list-manage.com`) keeps its old name because it is the Mailchimp account's own address, not the website's.
 - Section labels on the home page ("How we help law firms", "Selected engagements" and similar) and button labels are new interface text.
